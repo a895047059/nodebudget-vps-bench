@@ -25,15 +25,16 @@ python3 nb_bench.py --ops 500 --workers 12 --json
 | 12-worker webhook burst — SQLite `WAL` | **32 / 300 failed (`10.7%` `SQLITE_BUSY`)** | Even WAL fails >10% of concurrent 4 KB writes |
 | Live PostgreSQL 16 (same node) | **0% lock failures · `31 MB` primary idle RSS** | Always use PostgreSQL 16 for self-hosted n8n |
 
-## Full Interactive Tools & Deep Engineering Essays
+## Full Interactive Tools & Deep Engineering Studies (NodeBudget)
 
-- **Interactive 6-Way Cost & 1-Click Docker Compose Builder**: https://nodebudget.dev/
+- **LLM API vs On-Demand GPU Cloud vs Local AI Box Calculator**: https://nodebudget.dev/tools/llm-api-vs-local-vs-gpu/
+- **Interactive 6-Way VPS Cost & 1-Click Docker Compose Builder**: https://nodebudget.dev/
 - **Full 4K fsync Tail Latency & SQLite Lock Study**: https://nodebudget.dev/guides/why-cheap-vps-benchmarks-lie/
 - **First-Party Linux 6.8 Telemetry JSON Dataset**: https://nodebudget.dev/benchmarks/2026-11-telemetry.json
-- **PostgreSQL 16 Tuning for 4 GB VPS (6 Exact Flags)**: https://nodebudget.dev/guides/postgres-16-tuning-4gb-vps-n8n/
-- **Anatomy of n8n Exit Code 137 (OOMKilled) Postmortem**: https://nodebudget.dev/guides/anatomy-of-n8n-exit-137-oom-postmortem/
-- **Docker UFW Bypass Port Security Audit**: https://nodebudget.dev/guides/docker-security-hardening-ufw-bypass-myth/
-- **All 17 Engineering Essays & Field Guides**: https://nodebudget.dev/guides/
+- **Cut Agent Token Bills 80%: LiteLLM Proxy + Progressive MCP Gateway VPS**: https://nodebudget.dev/guides/litellm-mcp-gateway-vps-cut-agent-token-bills/
+- **DGX Spark $6,950 vs AMD Strix Halo 128GB vs Mac Studio M4 Max**: https://nodebudget.dev/guides/dgx-spark-6950-vs-strix-halo-vs-mac-studio-2026/
+- **Beelink EQ14 (Intel N150) vs Raspberry Pi 5 DRAM-Crisis BOM Audit**: https://nodebudget.dev/guides/beelink-eq14-n150-vs-raspberry-pi-5-homelab-bom/
+- **All 14 Curated Engineering Studies & Runbooks**: https://nodebudget.dev/guides/
 
 ## License
 
