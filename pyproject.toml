@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nodebudget-vps-bench"
+version = "1.1.0"
+description = "Zero-dependency Linux VPS & mini PC benchmark CLI measuring non-cached 4K fsync tail latency (P50/P95/P99/Max) and 12-worker SQLite DELETE vs WAL concurrency for n8n, PostgreSQL, and AI agents."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yuanqiang Leng", email = "hello@lyq705.com" }]
+requires-python = ">=3.9"
+keywords = ["vps", "benchmark", "fsync", "sqlite", "n8n", "self-hosted", "ai-agents", "postgresql", "homelab"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: System :: Benchmark",
+  "Topic :: System :: Systems Administration",
+]
+
+[project.urls]
+Homepage = "https://nodebudget.dev/"
+Documentation = "https://nodebudget.dev/benchmarks/"
+Repository = "https://github.com/a895047059/nodebudget-vps-bench"
+"Cost & Break-Even Calculator" = "https://nodebudget.dev/tools/llm-api-vs-local-vs-gpu/"
+"VRAM & Mini PC Fit Checker" = "https://nodebudget.dev/tools/local-llm-vram-mini-pc-checker/"
+"Bug Tracker" = "https://github.com/a895047059/nodebudget-vps-bench/issues"
+
+[project.scripts]
+nodebudget-bench = "nodebudget_vps_bench.cli:main"
+nb-bench = "nodebudget_vps_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
