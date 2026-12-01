@@ -487,3 +487,44 @@ def test_probe_linux_arm64_and_armv7_cpuinfo(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr("builtins.open", make_fake_open(armv7_cpuinfo))
     armv7_info = probe_system_info()
     assert armv7_info["cpu"] == "ARMv7 Processor rev 4 (v7l)"
+
+
+def test_t5_14_share_url_low_floor_and_sqlite_close_on_operational_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # 1) Positive values < 0.05 must clamp to >= 0.1 so vps-share-client.js never rejects them as out_of_range
+    share_url = cli._build_share_url(
+        {"iops": 0.04, "avg_ms": 25000.0},
+        {"mb_per_sec": 0.04},
+        {"cpu": "Test CPU", "cores": 1, "oomMB": 1024, "os": "Ubuntu 24.04", "kernel": "6.8.0"},
+        1764547200,
+    )
+    payload = _decode_share_url(share_url)
+    assert payload["iops4k"] >= 0.1
+    assert payload["sha256MBs"] >= 0.1
+
+    # 2) sqlite3 connection must be closed in finally even when execute() raises OperationalError
+    real_connect = cli.sqlite3.connect
+    close_calls = {"closed": 0}
+
+    class FailingConn:
+        def execute(self, *_args, **_kwargs):
+            raise cli.sqlite3.OperationalError("simulated database is locked")
+
+        def commit(self):
+            pass
+
+        def close(self):
+            close_calls["closed"] += 1
+
+    def fake_connect(path, *args, **kwargs):
+        if "timeout" in kwargs:
+            return FailingConn()
+        return real_connect(path, *args, **kwargs)
+
+    monkeypatch.setattr(cli.sqlite3, "connect", fake_connect)
+    res = bench_sqlite_burst(mode="WAL", workers=2, writes_per_worker=3, work_dir=str(tmp_path))
+    assert res["attempted"] == 6
+    assert res["ok"] == 0
+    assert res["sqlite_busy_errors"] == 6
+    assert close_calls["closed"] == 6

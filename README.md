@@ -23,7 +23,7 @@ Or run the standalone single-file script directly with Python 3 (`>=3.9`):
 curl -fsSL https://raw.githubusercontent.com/a895047059/nodebudget-vps-bench/main/nb_bench.py | python3 -
 ```
 
-## v1.2.1 Output Modes & Zero-PII `--share`
+## v1.2.2 Output Modes & Zero-PII `--share`
 
 | Flag | Output | Use Case |
 | --- | --- | --- |

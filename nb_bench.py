@@ -32,7 +32,7 @@ import time
 from typing import Any, Dict
 from xml.sax.saxutils import escape as xml_escape
 
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 
 REF_IOPS_4K = 2502.5
 REF_AVG_MS = 0.40
@@ -346,16 +346,19 @@ def bench_sqlite_burst(
         nonlocal ok, errors
         payload = "x" * 4096
         for _ in range(writes_per_worker):
+            c = None
             try:
                 c = sqlite3.connect(db_path, timeout=0.05)
                 c.execute("INSERT INTO execs(payload, ts) VALUES (?, ?)", (payload, time.time()))
                 c.commit()
-                c.close()
                 with lock:
                     ok += 1
             except sqlite3.OperationalError:
                 with lock:
                     errors += 1
+            finally:
+                if c is not None:
+                    c.close()
 
     threads = [threading.Thread(target=run) for _ in range(workers)]
     for t in threads:
@@ -389,9 +392,9 @@ def _build_share_url(
         "v": 1,
         "cpu": sanitize_text(str(sys_info.get("cpu", "")), max_len=80, fallback="Unknown CPU"),
         "cores": max(1, int(sys_info.get("cores", 1))),
-        "iops4k": round(float(fsync_4k["iops"]), 1),
+        "iops4k": max(0.1, round(float(fsync_4k["iops"]), 1)),
         "avgMs": round(float(fsync_4k["avg_ms"]), 3),
-        "sha256MBs": round(float(sha256["mb_per_sec"]), 1),
+        "sha256MBs": max(0.1, round(float(sha256["mb_per_sec"]), 1)),
         "oomMB": max(0, int(sys_info.get("oomMB", 0))),
         "os": sanitize_text(str(sys_info.get("os", "")), max_len=40, fallback="Unknown OS"),
         "kernel": sanitize_text(str(sys_info.get("kernel", "")), max_len=48, fallback="Unknown"),
