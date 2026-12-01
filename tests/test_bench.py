@@ -1,4 +1,5 @@
 import base64
+import io
 import json
 import os
 import platform
@@ -340,7 +341,7 @@ def test_cli_json_backward_compatibility(tmp_path: Path, capsys: pytest.CaptureF
     ):
         assert key in d1
     assert "share_url" not in d1
-    assert d1["version"] == "1.2.0"
+    assert d1["version"] == __version__
 
     assert main([*common, "--share"]) == 0
     d2 = json.loads(capsys.readouterr().out)
@@ -444,3 +445,45 @@ def test_nb_bench_script_parity(tmp_path: Path) -> None:
     )
     root = ET.fromstring(svg_proc.stdout.strip())
     assert root.tag.endswith("svg")
+
+    cli_text = (REPO_ROOT / "src" / "nodebudget_vps_bench" / "cli.py").read_text(encoding="utf-8")
+    nb_text = NB_BENCH_PATH.read_text(encoding="utf-8")
+    cli_body = cli_text[cli_text.index("from __future__ import annotations") :]
+    nb_body = nb_text[nb_text.index("from __future__ import annotations") :]
+    assert cli_body == nb_body
+
+
+def test_probe_linux_arm64_and_armv7_cpuinfo(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_open = open
+
+    def make_fake_open(cpuinfo_text: str):
+        def fake_open(file, *args, **kwargs):
+            path_str = str(file)
+            if path_str == "/proc/cpuinfo":
+                return io.StringIO(cpuinfo_text)
+            if path_str == "/etc/os-release":
+                return io.StringIO('PRETTY_NAME="Ubuntu 24.04 LTS"\n')
+            if path_str == "/proc/meminfo":
+                return io.StringIO("MemTotal: 4008960 kB\n")
+            return real_open(file, *args, **kwargs)
+
+        return fake_open
+
+    monkeypatch.setattr(platform, "system", lambda: "Linux")
+    monkeypatch.setattr(platform, "processor", lambda: "")
+    monkeypatch.setattr(platform, "machine", lambda: "aarch64")
+
+    # Mainline ARM64 Linux /proc/cpuinfo omits model name & Hardware, listing processor : 0 first
+    arm64_cpuinfo = "processor\t: 0\nCPU implementer\t: 0x41\nCPU part\t: 0xd0c\n"
+    monkeypatch.setattr("builtins.open", make_fake_open(arm64_cpuinfo))
+    arm64_info = probe_system_info()
+    assert arm64_info["cpu"] == "aarch64"
+    assert arm64_info["cpu"] != "0"
+    assert arm64_info["oomMB"] == 3915
+    assert arm64_info["os"] == "Ubuntu 24.04 LTS"
+
+    # Descriptive 32-bit ARM Processor line must still be parsed
+    armv7_cpuinfo = "processor\t: 0\nProcessor\t: ARMv7 Processor rev 4 (v7l)\nBogoMIPS\t: 38.40\n"
+    monkeypatch.setattr("builtins.open", make_fake_open(armv7_cpuinfo))
+    armv7_info = probe_system_info()
+    assert armv7_info["cpu"] == "ARMv7 Processor rev 4 (v7l)"

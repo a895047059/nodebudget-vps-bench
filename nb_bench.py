@@ -32,7 +32,7 @@ import time
 from typing import Any, Dict
 from xml.sax.saxutils import escape as xml_escape
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 REF_IOPS_4K = 2502.5
 REF_AVG_MS = 0.40
@@ -164,8 +164,11 @@ def _parse_linux_cpu() -> str:
                 if ":" not in line:
                     continue
                 k, v = line.split(":", 1)
-                if k.strip().lower() == key_prefix and v.strip():
-                    return v.strip()
+                val = v.strip()
+                if k.strip().lower() == key_prefix and val:
+                    if key_prefix == "processor" and val.isdigit():
+                        continue
+                    return val
     except Exception:
         pass
     return ""
