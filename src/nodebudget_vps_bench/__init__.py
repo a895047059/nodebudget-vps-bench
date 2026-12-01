@@ -1,7 +1,26 @@
-"""nodebudget-vps-bench: Zero-dependency VPS & mini PC 4K fsync + SQLite contention probe."""
+"""nodebudget-vps-bench: Zero-dependency VPS & mini PC 4K fsync, SHA-256 & SQLite contention probe."""
 
-__version__ = "1.1.0"
+from __future__ import annotations
 
-from .cli import bench_4k_fsync, bench_sqlite_burst, main
+__version__ = "1.2.0"
 
-__all__ = ["__version__", "bench_4k_fsync", "bench_sqlite_burst", "main"]
+from .cli import (
+    bench_4k_fsync,
+    bench_sha256,
+    bench_sqlite_burst,
+    main,
+    probe_system_info,
+    render_svg_badge,
+    sanitize_text,
+)
+
+__all__ = [
+    "__version__",
+    "bench_4k_fsync",
+    "bench_sha256",
+    "bench_sqlite_burst",
+    "probe_system_info",
+    "render_svg_badge",
+    "sanitize_text",
+    "main",
+]
