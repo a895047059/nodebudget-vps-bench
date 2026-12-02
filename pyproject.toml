@@ -31,10 +31,10 @@ classifiers = [
 [project.urls]
 Homepage = "https://nodebudget.dev/"
 Documentation = "https://nodebudget.dev/benchmarks/"
-Repository = "https://github.com/a895047059/nodebudget-vps-bench"
+Repository = "https://github.com/nodebudget/nodebudget-vps-bench"
 "Cost & Break-Even Calculator" = "https://nodebudget.dev/tools/llm-api-vs-local-vs-gpu/"
 "VRAM & Mini PC Fit Checker" = "https://nodebudget.dev/tools/local-llm-vram-mini-pc-checker/"
-"Bug Tracker" = "https://github.com/a895047059/nodebudget-vps-bench/issues"
+"Bug Tracker" = "https://github.com/nodebudget/nodebudget-vps-bench/issues"
 
 [project.scripts]
 nodebudget-bench = "nodebudget_vps_bench.cli:main"
